@@ -358,6 +358,7 @@ function home() {
       <button ${saved.some(s => s.first) ? 'onclick="dex()"' : 'disabled'}><b>📖</b>事件簿</button>
     </div>
     ${i === 5 && dmRead.finale ? `<button class="action sunset" onclick="showTableCard()">回顧與課堂討論</button>` : ''}
+<button onclick="pickChapter()" style="width:100%;margin-top:8px;background:#ffffff24;font-size:13.5px;">自選關卡</button>
     <button onclick="resetAll()" style="width:100%;margin-top:8px;background:#ffffff18;font-size:13.5px;">清除所有進度</button>
   `;
   scrollTo(0, 0);
@@ -692,7 +693,32 @@ window.addEventListener('message', ev => {
     closeGame(true);
   }
 });
+function pickChapter() {
+  panel('<h2>自選關卡</h2><div class="list">' + titles.map((t, i) => `
+    <button onclick="jumpChapter(${i})">
+      <span class="avatar">${icons[i]}</span>
+      <span class="preview"><b>第 ${i + 1} 關｜${t}</b><small>${chapters[i].day}・從「${label(i === 3 ? '巴奈' : i === 4 ? '班群' : chapters[i].thread)}」開始</small></span>
+    </button>
+  `).join('') + '</div>');
+}
 
+function jumpChapter(target) {
+  for (let j = 0; j < target; j++) {
+    if (!saved[j].first) saved[j].first = 'B';
+    saved[j].open = true;
+    saved[j].read = true;
+    saved[j].pending = null;
+  }
+  saved[target].first = null;
+  saved[target].open = false;
+  saved[target].read = false;
+  saved[target].pending = null;
+  if (target === 3) dmRead.ex3 = false;
+  if (target === 4) dmRead.ch5ctx = false;
+  save();
+  const startThread = target === 3 ? '巴奈' : target === 4 ? '班群' : chapters[target].thread;
+  thread(startThread);
+}
 function resetAll() {
   if (!confirm('清除本機所有本遊戲進度？')) return;
   try {
@@ -703,8 +729,8 @@ function resetAll() {
   location.reload();
 }
 
-if (idx() === 5) home();
-else resume();
+home();
+  
 </script>
 </body>
 </html>
